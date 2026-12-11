@@ -18,6 +18,8 @@ import 'package:dormease/providers/notification_provider.dart';
 import 'package:dormease/features/map/explore_screen.dart';
 import 'package:dormease/features/dorm_details/dorm_details_screen.dart';
 import 'package:dormease/features/profile/profile_screen.dart';
+import 'package:dormease/features/profile/profile_model.dart';
+import 'package:dormease/features/profile/profile_service.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -41,6 +43,7 @@ class _HomeScreenState extends State<HomeScreen> {
   int _category = 0;
   int? _budget;
   final TextEditingController _homeSearchController = TextEditingController();
+  late Future<ProfileModel?> _profileFuture;
 
   @override
   void dispose() {
@@ -51,6 +54,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    _profileFuture = ProfileService.instance.getCurrentProfile();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       dormProvider.load();
@@ -245,7 +249,20 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
               const SizedBox(height: 20),
-              Text('Hello, Niela!', style: AppText.display),
+              FutureBuilder<ProfileModel?>(
+                future: _profileFuture,
+                builder: (context, snapshot) {
+                  final fullName = snapshot.data?.fullName.trim() ?? '';
+                  final firstName = fullName.isNotEmpty
+                      ? fullName.split(RegExp(r'\s+')).first
+                      : 'there';
+
+                  return Text(
+                    'Hello, $firstName!',
+                    style: AppText.display,
+                  );
+                },
+              ),
               const SizedBox(height: 4),
               const Text(
                 'Find a place that fits your student life.',
