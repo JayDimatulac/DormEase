@@ -38,3 +38,5 @@ android/.kotlin/
 
 # JVM crash logs
 hs_err_pid*.log
+# Widget Preview related
+.widget_preview/

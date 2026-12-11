@@ -1,10 +1,13 @@
+
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:dormease/core/constants/app_colors.dart';
 import 'package:dormease/core/constants/app_text.dart';
 import 'package:dormease/features/auth/login_screen.dart';
+import 'package:dormease/features/auth/role_gate.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -19,10 +22,18 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
+
     _timer = Timer(const Duration(seconds: 2), () {
       if (!mounted) return;
+
+      final session = Supabase.instance.client.auth.currentSession;
+
+      final Widget destination = session != null
+          ? const RoleGate()
+          : const LoginScreen();
+
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const LoginScreen()),
+        MaterialPageRoute(builder: (_) => destination),
       );
     });
   }
